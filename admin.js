@@ -1,11 +1,13 @@
 // Heart of Sound Pro.Co — Secured Admin Dashboard & CMS Controller
 (() => {
-  const DEFAULT_SALT = 'hos-v1-salt-94f2';
+  const DEFAULT_SALT = 'hos-v2-pbkdf2-a7c9e3';
   const DEFAULT_USER = 'hosadmin';
-  const DEFAULT_DIGEST = '8c1f3149b59df991ad85feb1f56d27aaf96fc5f88b71f88a6d95e1f433ceec54';
+  const DEFAULT_ITERATIONS = 120000;
+  // PBKDF2-HMAC-SHA256 (120,000 iterations) derived digest — plaintext password is never stored
+  const DEFAULT_DIGEST = '563e89c5b30321f00e437eae8f951f3dfa6bd2a231f2bba73595bcfafa70e052';
 
-  const CRED_KEY = 'hos-admin-cred';
-  const SESSION_KEY = 'hos-admin-session';
+  const CRED_KEY = 'hos-admin-cred-v2';
+  const SESSION_KEY = 'hos-admin-session-v2';
   const ATTEMPTS_KEY = 'hos-admin-attempts';
   const THEME_KEY = 'hos-theme';
   const INQUIRIES_KEY = 'hos-inquiries';
@@ -60,21 +62,47 @@
     });
   });
 
-  // Web Crypto SHA-256 helper
-  async function hashCred(salt, username, password) {
-    const data = new TextEncoder().encode(`${salt}::${username}::${password}`);
-    const buf = await crypto.subtle.digest('SHA-256', data);
-    return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  // Web Crypto PBKDF2-HMAC-SHA256 key derivation + constant-time hex comparison
+  async function deriveCredDigest(salt, username, password, iterations = DEFAULT_ITERATIONS) {
+    const enc = new TextEncoder();
+    const keyMaterial = await crypto.subtle.importKey(
+      'raw',
+      enc.encode(`${username}::${password}`),
+      'PBKDF2',
+      false,
+      ['deriveBits']
+    );
+    const bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', salt: enc.encode(salt), iterations, hash: 'SHA-256' },
+      keyMaterial,
+      256
+    );
+    return Array.from(new Uint8Array(bits)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function timingSafeEqualHex(a, b) {
+    if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) {
+      diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    }
+    return diff === 0;
   }
 
   function getStoredCred() {
     try {
       const custom = JSON.parse(localStorage.getItem(CRED_KEY) || 'null');
-      if (custom && custom.salt && custom.username && custom.digest) {
+      if (custom && custom.salt && custom.username && custom.digest && custom.iterations) {
         return custom;
       }
     } catch (_) {}
-    return { salt: DEFAULT_SALT, username: DEFAULT_USER, digest: DEFAULT_DIGEST };
+    return {
+      alg: 'PBKDF2-SHA256',
+      iterations: DEFAULT_ITERATIONS,
+      salt: DEFAULT_SALT,
+      username: DEFAULT_USER,
+      digest: DEFAULT_DIGEST
+    };
   }
 
   function getLockState() {
@@ -164,9 +192,9 @@
       const username = (document.getElementById('loginUser')?.value || '').trim();
       const password = document.getElementById('loginPass')?.value || '';
       const stored = getStoredCred();
-      const digest = await hashCred(stored.salt, username, password);
+      const digest = await deriveCredDigest(stored.salt, username, password, stored.iterations || DEFAULT_ITERATIONS);
 
-      if (username === stored.username && digest === stored.digest) {
+      if (username === stored.username && timingSafeEqualHex(digest, stored.digest)) {
         setLockState({ count: 0, lockUntil: 0 });
         createSessionToken(username);
         unlockDashboard(username);
@@ -713,8 +741,8 @@
       const confirmPw = document.getElementById('confirmPw')?.value || '';
 
       const stored = getStoredCred();
-      const verifyDigest = await hashCred(stored.salt, stored.username, currentPw);
-      if (verifyDigest !== stored.digest) {
+      const verifyDigest = await deriveCredDigest(stored.salt, stored.username, currentPw, stored.iterations || DEFAULT_ITERATIONS);
+      if (!timingSafeEqualHex(verifyDigest, stored.digest)) {
         if (credError) {
           credError.textContent = 'Current password is incorrect.';
           credError.classList.add('visible');
@@ -736,11 +764,17 @@
         return;
       }
 
-      const saltBytes = new Uint8Array(8);
+      const saltBytes = new Uint8Array(16);
       crypto.getRandomValues(saltBytes);
       const newSalt = Array.from(saltBytes).map((b) => b.toString(16).padStart(2, '0')).join('');
-      const newDigest = await hashCred(newSalt, newUser, newPw);
-      localStorage.setItem(CRED_KEY, JSON.stringify({ salt: newSalt, username: newUser, digest: newDigest }));
+      const newDigest = await deriveCredDigest(newSalt, newUser, newPw, DEFAULT_ITERATIONS);
+      localStorage.setItem(CRED_KEY, JSON.stringify({
+        alg: 'PBKDF2-SHA256',
+        iterations: DEFAULT_ITERATIONS,
+        salt: newSalt,
+        username: newUser,
+        digest: newDigest
+      }));
       createSessionToken(newUser);
       const userBadge = document.getElementById('activeAdminUser');
       if (userBadge) userBadge.textContent = newUser;
