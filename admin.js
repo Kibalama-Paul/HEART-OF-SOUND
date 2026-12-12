@@ -216,7 +216,7 @@
   });
 
   // Wire image file upload to preview + URL input
-  function bindImageUpload(fileInput, urlInput, previewImg) {
+  function bindImageUpload(fileInput, urlInput, previewImg, typeSelect) {
     if (!fileInput) return;
     fileInput.addEventListener('change', async () => {
       const file = fileInput.files && fileInput.files[0];
@@ -224,6 +224,7 @@
       const dataUrl = await window.HOSCms.compressImageFile(file);
       if (urlInput) urlInput.value = dataUrl;
       if (previewImg) previewImg.src = dataUrl;
+      if (typeSelect) typeSelect.value = 'image';
     });
   }
 
@@ -240,7 +241,8 @@
   bindImageUpload(
     document.getElementById('newPfFile'),
     document.getElementById('newPfSrc'),
-    document.getElementById('newPfPreview')
+    document.getElementById('newPfPreview'),
+    document.getElementById('newPfType')
   );
 
   // Sync live preview when typing URLs in Add forms
