@@ -58,7 +58,7 @@
 }
 
 body {
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
@@ -69,12 +69,12 @@ body {
 }
 
 h1, h2, h3, .brand-title, .kpi-value {
-  font-family: 'Syne', 'Plus Jakarta Sans', system-ui, sans-serif;
-  letter-spacing: -0.025em;
+  font-family: 'Bricolage Grotesque', 'Manrope', system-ui, sans-serif;
+  letter-spacing: -0.03em;
 }
 
 .mono {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 .ambient-glow {
