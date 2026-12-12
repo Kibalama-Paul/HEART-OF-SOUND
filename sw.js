@@ -1,5 +1,5 @@
-// Heart of Sound Pro.Co — Lightweight PWA Service Worker
-const CACHE_NAME = 'hos-pwa-v1';
+// Heart of Sound Pro.Co — Lightweight PWA Service Worker (Network-First)
+const CACHE_NAME = 'hos-pwa-v2';
 const APP_SHELL = [
   './',
   './index.html',
@@ -37,15 +37,14 @@ self.addEventListener('fetch', (event) => {
   if (req.headers.has('range')) return;
 
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const fetchPromise = fetch(req).then((res) => {
+    fetch(req)
+      .then((res) => {
         if (res && res.status === 200 && res.type === 'basic') {
           const clone = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
         }
         return res;
-      }).catch(() => cached);
-      return cached || fetchPromise;
-    })
+      })
+      .catch(() => caches.match(req))
   );
 });
