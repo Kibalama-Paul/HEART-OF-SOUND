@@ -3,6 +3,9 @@
   const DB_NAME = 'hos-cms-db';
   const DB_VERSION = 1;
   const STORE_NAME = 'content';
+  const SYNC_CHANNEL = 'hos-cms-sync';
+  const SYNC_STORAGE_KEY = 'hos-cms-sync-ts';
+  const channel = 'BroadcastChannel' in window ? new BroadcastChannel(SYNC_CHANNEL) : null;
 
   const DEFAULT_DATA = {
     aboutStory: [
@@ -198,6 +201,7 @@
           resolve(req.result !== undefined ? req.result : clone(DEFAULT_DATA[key]));
         };
         req.onerror = () => resolve(clone(DEFAULT_DATA[key]));
+        tx.oncomplete = () => db.close();
       });
     } catch (_) {
       try {
@@ -209,19 +213,61 @@
     }
   }
 
+  function broadcastUpdate(key) {
+    const payload = { key, ts: Date.now() };
+    if (channel) {
+      try {
+        channel.postMessage(payload);
+      } catch (_) {}
+    }
+    try {
+      localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(payload));
+    } catch (_) {}
+  }
+
   async function saveSection(key, value) {
     try {
       const db = await openDB();
       await new Promise((resolve, reject) => {
         const tx = db.transaction(STORE_NAME, 'readwrite');
         const store = tx.objectStore(STORE_NAME);
-        const req = store.put(value, key);
-        req.onsuccess = () => resolve();
-        req.onerror = () => reject(req.error);
+        store.put(value, key);
+        tx.oncomplete = () => {
+          db.close();
+          resolve();
+        };
+        tx.onerror = () => {
+          db.close();
+          reject(tx.error);
+        };
       });
     } catch (_) {
       localStorage.setItem(`hos-cms-${key}`, JSON.stringify(value));
     }
+    broadcastUpdate(key);
+  }
+
+  function subscribe(callback) {
+    if (typeof callback !== 'function') return;
+    if (channel) {
+      channel.addEventListener('message', (e) => {
+        if (e.data && e.data.key) callback(e.data.key);
+      });
+    }
+    window.addEventListener('storage', (e) => {
+      if (e.key === SYNC_STORAGE_KEY && e.newValue) {
+        try {
+          const data = JSON.parse(e.newValue);
+          if (data && data.key) callback(data.key);
+        } catch (_) {
+          callback(null);
+        }
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') callback(null);
+    });
+    window.addEventListener('focus', () => callback(null));
   }
 
   async function resetSection(key) {
@@ -273,6 +319,7 @@
     getSection,
     saveSection,
     resetSection,
+    subscribe,
     compressImageFile,
     extractYouTubeId
   };

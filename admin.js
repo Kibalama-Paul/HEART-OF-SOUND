@@ -360,8 +360,10 @@
     await window.HOSCms.saveSection('crew', crewData);
     document.getElementById('newCrewName').value = '';
     document.getElementById('newCrewRole').value = '';
+    const f = document.getElementById('newCrewFile');
+    if (f) f.value = '';
     await renderCrewEditor();
-    showToast('crewToast', `Added "${item.name}" to Production Team.`);
+    showToast('crewToast', `Added "${item.name}" — live on About page now.`);
   });
 
   document.getElementById('aboutStoryForm')?.addEventListener('submit', async (e) => {
@@ -432,8 +434,10 @@
     document.getElementById('newServiceTag').value = '';
     document.getElementById('newServiceTitle').value = '';
     document.getElementById('newServiceDesc').value = '';
+    const f = document.getElementById('newServiceFile');
+    if (f) f.value = '';
     await renderServicesEditor();
-    showToast('servicesToast', `Added and saved service "${item.title}".`);
+    showToast('servicesToast', `Added and saved "${item.title}" — live on Services page now.`);
   });
 
   document.getElementById('resetServicesBtn')?.addEventListener('click', async () => {
@@ -531,8 +535,10 @@
     await window.HOSCms.saveSection('portfolio', portfolioData);
     document.getElementById('newPfTitle').value = '';
     document.getElementById('newPfMeta').value = '';
+    const f = document.getElementById('newPfFile');
+    if (f) f.value = '';
     await renderPortfolioEditor();
-    showToast('portfolioToast', `Added and saved "${item.title}" to Portfolio.`);
+    showToast('portfolioToast', `Added and saved "${item.title}" — live on Portfolio page now.`);
   });
 
   document.getElementById('resetPortfolioBtn')?.addEventListener('click', async () => {
@@ -792,6 +798,11 @@
     renderInquiries();
     await Promise.all([renderCrewEditor(), renderServicesEditor(), renderPortfolioEditor()]);
   }
+
+  // Real-time sync when contact.html submits a new inquiry in another tab
+  window.addEventListener('storage', (e) => {
+    if (e.key === INQUIRIES_KEY) renderInquiries();
+  });
 
   if (hasValidSession()) {
     try {

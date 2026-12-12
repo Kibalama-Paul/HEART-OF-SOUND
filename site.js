@@ -173,11 +173,11 @@
   }
 
   // Dynamic CMS hydration from Admin Dashboard updates
-  async function hydrateCmsContent() {
+  async function hydrateCmsContent(targetKey = null) {
     if (!window.HOSCms) return;
 
     const storyPanel = document.getElementById('aboutStoryPanel');
-    if (storyPanel) {
+    if (storyPanel && (!targetKey || targetKey === 'aboutStory')) {
       const paragraphs = await window.HOSCms.getSection('aboutStory');
       if (Array.isArray(paragraphs) && paragraphs.length) {
         storyPanel.innerHTML = paragraphs.map((p) => `<p>${esc(p)}</p>`).join('');
@@ -185,7 +185,7 @@
     }
 
     const crewGrid = document.getElementById('crewCardsGrid');
-    if (crewGrid) {
+    if (crewGrid && (!targetKey || targetKey === 'crew')) {
       const crew = await window.HOSCms.getSection('crew');
       crewGrid.innerHTML = crew.map((member) => `
         <div class="flip-card scroll-reveal visible" tabindex="0">
@@ -208,7 +208,7 @@
     }
 
     const servicesGrid = document.getElementById('servicesGrid');
-    if (servicesGrid) {
+    if (servicesGrid && (!targetKey || targetKey === 'services')) {
       const services = await window.HOSCms.getSection('services');
       servicesGrid.innerHTML = services.map((srv, idx) => `
         <article class="card scroll-reveal visible">
@@ -221,7 +221,7 @@
     }
 
     const portfolioWrap = document.getElementById('portfolioSectionsWrap');
-    if (portfolioWrap) {
+    if (portfolioWrap && (!targetKey || targetKey === 'portfolio')) {
       const items = await window.HOSCms.getSection('portfolio');
       const categories = [
         { key: 'featured', num: '01 ·', label: 'Featured Projects' },
@@ -277,6 +277,9 @@
   }
 
   hydrateCmsContent();
+  if (window.HOSCms && typeof window.HOSCms.subscribe === 'function') {
+    window.HOSCms.subscribe((key) => hydrateCmsContent(key));
+  }
 
   // Ensure background studio video plays smoothly when permitted
   const bgVideo = document.querySelector('.video-background video');
