@@ -1,4 +1,4 @@
-// Heart of Sound Pro.Co — Theme, Navigation, Scroll Animations & Interactive Helpers
+// Heart of Sound Pro.Co — Theme, Navigation, Scroll Animations, CMS Hydration & Interactive Helpers
 (() => {
   const root = document.documentElement;
   const THEME_KEY = 'hos-theme';
@@ -46,29 +46,31 @@
     updateProgress();
   }
 
-  // Staggered scroll reveal
-  const revealEls = document.querySelectorAll('.scroll-reveal');
-  revealEls.forEach((el, idx) => {
-    el.style.setProperty('--delay', `${(idx % 6) * 55}ms`);
-  });
-
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.01, rootMargin: '120px 0px' });
-    revealEls.forEach((el) => observer.observe(el));
-
-    setTimeout(() => {
+  // Scroll reveal helper (works for initial + dynamically rendered nodes)
+  function initScrollReveal(scope = document) {
+    const revealEls = scope.querySelectorAll('.scroll-reveal');
+    revealEls.forEach((el, idx) => {
+      el.style.setProperty('--delay', `${(idx % 6) * 55}ms`);
+    });
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.01, rootMargin: '120px 0px' });
+      revealEls.forEach((el) => observer.observe(el));
+      setTimeout(() => {
+        revealEls.forEach((el) => el.classList.add('visible'));
+      }, 450);
+    } else {
       revealEls.forEach((el) => el.classList.add('visible'));
-    }, 550);
-  } else {
-    revealEls.forEach((el) => el.classList.add('visible'));
+    }
   }
+
+  initScrollReveal();
 
   // Mobile navigation toggle
   const navToggle = document.querySelector('.nav-toggle');
@@ -90,25 +92,43 @@
     });
   }
 
-  // Tap-to-flip support on About team cards
-  document.querySelectorAll('.flip-card').forEach((card) => {
-    card.addEventListener('click', () => {
-      card.classList.toggle('is-flipped');
-    });
+  // Event delegation for tap-to-flip cards & click-to-play YouTube facades
+  document.addEventListener('click', (e) => {
+    const flipCard = e.target.closest('.flip-card');
+    if (flipCard) {
+      flipCard.classList.toggle('is-flipped');
+    }
+
+    const ytBtn = e.target.closest('.yt-facade[data-youtube-id]');
+    if (ytBtn) {
+      const id = ytBtn.dataset.youtubeId;
+      const title = ytBtn.dataset.title || 'Heart of Sound video';
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
+      iframe.title = title;
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.allowFullscreen = true;
+      ytBtn.replaceWith(iframe);
+    }
   });
 
   // Portfolio category filter
+  let activePortfolioFilter = 'all';
+  function applyPortfolioFilter(target) {
+    activePortfolioFilter = target;
+    document.querySelectorAll('.portfolio-section[data-category]').forEach((sec) => {
+      sec.style.display = target === 'all' || sec.dataset.category === target ? 'flex' : 'none';
+    });
+  }
+
   const filterButtons = document.querySelectorAll('[data-filter]');
-  const sections = document.querySelectorAll('.portfolio-section[data-category]');
-  if (filterButtons.length && sections.length) {
+  if (filterButtons.length) {
     filterButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
-        const target = btn.dataset.filter;
         filterButtons.forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
-        sections.forEach((sec) => {
-          sec.style.display = target === 'all' || sec.dataset.category === target ? 'flex' : 'none';
-        });
+        applyPortfolioFilter(btn.dataset.filter);
       });
     });
   }
@@ -145,18 +165,116 @@
     });
   }
 
-  // Click-to-play YouTube facade on portfolio cards
-  document.querySelectorAll('.yt-facade[data-youtube-id]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const id = btn.dataset.youtubeId;
-      const title = btn.dataset.title || 'Heart of Sound video';
-      const iframe = document.createElement('iframe');
-      iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
-      iframe.title = title;
-      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-      iframe.allowFullscreen = true;
-      btn.replaceWith(iframe);
-    });
-  });
+  // Escape HTML helper
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[c]);
+  }
+
+  // Dynamic CMS hydration from Admin Dashboard updates
+  async function hydrateCmsContent() {
+    if (!window.HOSCms) return;
+
+    const storyPanel = document.getElementById('aboutStoryPanel');
+    if (storyPanel) {
+      const paragraphs = await window.HOSCms.getSection('aboutStory');
+      if (Array.isArray(paragraphs) && paragraphs.length) {
+        storyPanel.innerHTML = paragraphs.map((p) => `<p>${esc(p)}</p>`).join('');
+      }
+    }
+
+    const crewGrid = document.getElementById('crewCardsGrid');
+    if (crewGrid) {
+      const crew = await window.HOSCms.getSection('crew');
+      crewGrid.innerHTML = crew.map((member) => `
+        <div class="flip-card scroll-reveal visible" tabindex="0">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <img src="${esc(member.image)}" alt="${esc(member.name)}" loading="lazy" decoding="async" />
+              <div class="flip-card-caption">
+                <strong>${esc(member.name)}</strong>
+                <span>${esc(member.role)}</span>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <span class="role-badge mono">${esc(member.badge || 'Production Team')}</span>
+              <h3>${esc(member.name)}</h3>
+              <p>${esc(member.role)}</p>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    const servicesGrid = document.getElementById('servicesGrid');
+    if (servicesGrid) {
+      const services = await window.HOSCms.getSection('services');
+      servicesGrid.innerHTML = services.map((srv, idx) => `
+        <article class="card scroll-reveal visible">
+          <img src="${esc(srv.image)}" alt="${esc(srv.title)}" loading="lazy" decoding="async" />
+          <span class="card-index mono">${esc(srv.tag || `${String(idx + 1).padStart(2, '0')} · SERVICE`)}</span>
+          <h3>${esc(srv.title)}</h3>
+          <p>${esc(srv.description)}</p>
+        </article>
+      `).join('');
+    }
+
+    const portfolioWrap = document.getElementById('portfolioSectionsWrap');
+    if (portfolioWrap) {
+      const items = await window.HOSCms.getSection('portfolio');
+      const categories = [
+        { key: 'featured', num: '01 ·', label: 'Featured Projects' },
+        { key: 'photography', num: '02 ·', label: 'Photography' },
+        { key: 'graphics', num: '03 ·', label: 'Graphics' },
+        { key: 'productions', num: '04 ·', label: 'Productions' },
+        { key: 'video', num: '05 ·', label: 'Video (Portrait & Landscape)' }
+      ];
+
+      portfolioWrap.innerHTML = categories.map((cat) => {
+        const catItems = items.filter((item) => item.category === cat.key);
+        if (!catItems.length) return '';
+        const cardsHtml = catItems.map((item) => {
+          let mediaHtml = '';
+          if (item.mediaType === 'youtube') {
+            const ytId = window.HOSCms.extractYouTubeId(item.mediaSrc);
+            mediaHtml = `
+              <button type="button" class="yt-facade" data-youtube-id="${esc(ytId)}" data-title="${esc(item.title)}" aria-label="Play ${esc(item.title)}">
+                <img src="https://i.ytimg.com/vi/${esc(ytId)}/hqdefault.jpg" alt="${esc(item.title)} thumbnail" loading="lazy" decoding="async" />
+                <span class="yt-play-btn" aria-hidden="true">&#9654;</span>
+              </button>
+            `;
+          } else if (item.mediaType === 'video') {
+            mediaHtml = `
+              <video controls ${item.portrait ? '' : 'muted loop '}playsinline preload="metadata">
+                <source src="${esc(item.mediaSrc)}" />
+              </video>
+            `;
+          } else {
+            mediaHtml = `<img src="${esc(item.mediaSrc)}" alt="${esc(item.title)}" loading="lazy" decoding="async" />`;
+          }
+          return `
+            <article class="project-card scroll-reveal visible">
+              <div class="project-media${item.portrait ? ' portrait' : ''}">
+                ${mediaHtml}
+              </div>
+              <h3>${esc(item.title)}</h3>
+              <p class="project-meta">${esc(item.meta)}</p>
+            </article>
+          `;
+        }).join('');
+
+        return `
+          <section id="sec-${cat.key}" class="portfolio-section" data-category="${cat.key}">
+            <h2><span class="mono">${cat.num}</span> ${cat.label}</h2>
+            <div class="section-content">${cardsHtml}</div>
+          </section>
+        `;
+      }).join('');
+
+      applyPortfolioFilter(activePortfolioFilter);
+    }
+  }
+
+  hydrateCmsContent();
 })();

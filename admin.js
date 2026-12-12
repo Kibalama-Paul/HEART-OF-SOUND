@@ -1,8 +1,7 @@
-// Heart of Sound Pro.Co — Secured Admin Dashboard Controller
+// Heart of Sound Pro.Co — Secured Admin Dashboard & CMS Controller
 (() => {
   const DEFAULT_SALT = 'hos-v1-salt-94f2';
   const DEFAULT_USER = 'hosadmin';
-  // Salted SHA-256 digest of default credentials; plaintext password is never stored in source
   const DEFAULT_DIGEST = '8c1f3149b59df991ad85feb1f56d27aaf96fc5f88b71f88a6d95e1f433ceec54';
 
   const CRED_KEY = 'hos-admin-cred';
@@ -18,7 +17,22 @@
   const loginForm = document.getElementById('loginForm');
   const authError = document.getElementById('authError');
 
-  // Theme sync (shared with main site)
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[c]);
+  }
+
+  function showToast(id, msg) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('visible');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.remove('visible'), 3500);
+  }
+
+  // Theme sync
   function applyTheme(theme) {
     if (theme === 'light') {
       root.setAttribute('data-theme', 'light');
@@ -102,7 +116,6 @@
     try {
       const s = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
       if (!s || !s.token || !s.user) return false;
-      // 4-hour session expiration
       return Date.now() - s.issuedAt < 4 * 60 * 60 * 1000;
     } catch (_) {
       return false;
@@ -125,7 +138,6 @@
     clearAuthError();
   }
 
-  // Toggle password visibility
   document.querySelectorAll('.pw-toggle').forEach((btn) => {
     btn.addEventListener('click', () => {
       const input = document.getElementById(btn.dataset.target);
@@ -136,7 +148,6 @@
     });
   });
 
-  // Login submit handler
   if (loginForm) {
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -172,11 +183,8 @@
     });
   }
 
-  // Logout button
   const logoutBtn = document.getElementById('logoutBtn');
-  if (logoutBtn) {
-    logoutBtn.addEventListener('click', lockDashboard);
-  }
+  if (logoutBtn) logoutBtn.addEventListener('click', lockDashboard);
 
   // Sidebar tabs & mobile drawer
   const sidebar = document.getElementById('adminSidebar');
@@ -207,7 +215,377 @@
     });
   });
 
-  // Inquiries manager (synced with contact.html)
+  // Wire image file upload to preview + URL input
+  function bindImageUpload(fileInput, urlInput, previewImg) {
+    if (!fileInput) return;
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file || !window.HOSCms) return;
+      const dataUrl = await window.HOSCms.compressImageFile(file);
+      if (urlInput) urlInput.value = dataUrl;
+      if (previewImg) previewImg.src = dataUrl;
+    });
+  }
+
+  bindImageUpload(
+    document.getElementById('newCrewFile'),
+    document.getElementById('newCrewImage'),
+    document.getElementById('newCrewPreview')
+  );
+  bindImageUpload(
+    document.getElementById('newServiceFile'),
+    document.getElementById('newServiceImage'),
+    document.getElementById('newServicePreview')
+  );
+  bindImageUpload(
+    document.getElementById('newPfFile'),
+    document.getElementById('newPfSrc'),
+    document.getElementById('newPfPreview')
+  );
+
+  // Sync live preview when typing URLs in Add forms
+  [
+    ['newCrewImage', 'newCrewPreview'],
+    ['newServiceImage', 'newServicePreview'],
+    ['newPfSrc', 'newPfPreview']
+  ].forEach(([inputId, imgId]) => {
+    const inp = document.getElementById(inputId);
+    const img = document.getElementById(imgId);
+    if (inp && img) {
+      inp.addEventListener('input', () => {
+        if (inp.value.trim()) img.src = inp.value.trim();
+      });
+    }
+  });
+
+  // CMS State
+  let crewData = [];
+  let servicesData = [];
+  let portfolioData = [];
+
+  function updateKpiCounts() {
+    const c = document.getElementById('kpiCrewCount');
+    const s = document.getElementById('kpiServiceCount');
+    const p = document.getElementById('kpiPortfolioCount');
+    if (c) c.textContent = String(crewData.length).padStart(2, '0');
+    if (s) s.textContent = String(servicesData.length).padStart(2, '0');
+    if (p) p.textContent = String(portfolioData.length).padStart(2, '0');
+  }
+
+  // --- ABOUT / CREW CMS ---
+  async function renderCrewEditor() {
+    if (!window.HOSCms) return;
+    crewData = await window.HOSCms.getSection('crew');
+    const story = await window.HOSCms.getSection('aboutStory');
+    const storyBox = document.getElementById('aboutStoryText');
+    if (storyBox && Array.isArray(story)) {
+      storyBox.value = story.join('\n\n');
+    }
+
+    const list = document.getElementById('crewEditorList');
+    if (!list) return;
+    list.innerHTML = crewData.map((member) => `
+      <form class="cms-card" data-crew-id="${escapeHtml(member.id)}">
+        <div class="cms-media-row">
+          <img src="${escapeHtml(member.image)}" alt="${escapeHtml(member.name)}" class="cms-thumb" />
+          <div class="cms-upload-actions">
+            <label class="btn-outline btn-sm" style="align-self:flex-start;">
+              Upload Image
+              <input type="file" accept="image/*" class="cms-file-input" hidden />
+            </label>
+            <input type="text" name="image" value="${escapeHtml(member.image)}" placeholder="Image URL or uploaded data" required />
+          </div>
+        </div>
+        <div class="field">
+          <label>Name</label>
+          <input type="text" name="name" value="${escapeHtml(member.name)}" required />
+        </div>
+        <div class="field">
+          <label>Role / Title</label>
+          <input type="text" name="role" value="${escapeHtml(member.role)}" required />
+        </div>
+        <div class="field">
+          <label>Badge</label>
+          <input type="text" name="badge" value="${escapeHtml(member.badge || '')}" />
+        </div>
+        <div class="cms-card-actions">
+          <button type="submit" class="btn-primary btn-sm">Save Member</button>
+          <button type="button" class="btn-danger btn-sm" data-delete-crew="${escapeHtml(member.id)}">Delete</button>
+        </div>
+      </form>
+    `).join('');
+    updateKpiCounts();
+  }
+
+  document.getElementById('addCrewForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const item = {
+      id: `crew-${Date.now().toString(36)}`,
+      name: document.getElementById('newCrewName').value.trim(),
+      role: document.getElementById('newCrewRole').value.trim(),
+      badge: document.getElementById('newCrewBadge').value.trim() || 'Production Team',
+      image: document.getElementById('newCrewImage').value.trim() || 'assets/img/optimized/daniel.jpg'
+    };
+    crewData.push(item);
+    await window.HOSCms.saveSection('crew', crewData);
+    document.getElementById('newCrewName').value = '';
+    document.getElementById('newCrewRole').value = '';
+    await renderCrewEditor();
+    showToast('crewToast', `Added "${item.name}" to Production Team.`);
+  });
+
+  document.getElementById('aboutStoryForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const raw = document.getElementById('aboutStoryText').value;
+    const paragraphs = raw.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+    await window.HOSCms.saveSection('aboutStory', paragraphs);
+    showToast('crewToast', 'About Story text saved and synced to About page.');
+  });
+
+  document.getElementById('resetCrewBtn')?.addEventListener('click', async () => {
+    await window.HOSCms.resetSection('crew');
+    await window.HOSCms.resetSection('aboutStory');
+    await renderCrewEditor();
+    showToast('crewToast', 'Restored default About Story & Production Team.');
+  });
+
+  // --- SERVICES CMS ---
+  async function renderServicesEditor() {
+    if (!window.HOSCms) return;
+    servicesData = await window.HOSCms.getSection('services');
+    const list = document.getElementById('servicesEditorList');
+    if (!list) return;
+    list.innerHTML = servicesData.map((srv) => `
+      <form class="cms-card" data-service-id="${escapeHtml(srv.id)}">
+        <div class="cms-media-row">
+          <img src="${escapeHtml(srv.image)}" alt="${escapeHtml(srv.title)}" class="cms-thumb" />
+          <div class="cms-upload-actions">
+            <label class="btn-outline btn-sm" style="align-self:flex-start;">
+              Upload Image
+              <input type="file" accept="image/*" class="cms-file-input" hidden />
+            </label>
+            <input type="text" name="image" value="${escapeHtml(srv.image)}" placeholder="Image URL or uploaded data" required />
+          </div>
+        </div>
+        <div class="field">
+          <label>Tag</label>
+          <input type="text" name="tag" value="${escapeHtml(srv.tag || '')}" />
+        </div>
+        <div class="field">
+          <label>Service Title</label>
+          <input type="text" name="title" value="${escapeHtml(srv.title)}" required />
+        </div>
+        <div class="field">
+          <label>Description</label>
+          <textarea name="description" rows="3" required>${escapeHtml(srv.description)}</textarea>
+        </div>
+        <div class="cms-card-actions">
+          <button type="submit" class="btn-primary btn-sm">Save Service</button>
+          <button type="button" class="btn-danger btn-sm" data-delete-service="${escapeHtml(srv.id)}">Delete</button>
+        </div>
+      </form>
+    `).join('');
+    updateKpiCounts();
+  }
+
+  document.getElementById('addServiceForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const item = {
+      id: `srv-${Date.now().toString(36)}`,
+      tag: document.getElementById('newServiceTag').value.trim() || `${String(servicesData.length + 1).padStart(2, '0')} · SERVICE`,
+      title: document.getElementById('newServiceTitle').value.trim(),
+      description: document.getElementById('newServiceDesc').value.trim(),
+      image: document.getElementById('newServiceImage').value.trim() || 'assets/img/optimized/event-sound.jpg'
+    };
+    servicesData.push(item);
+    await window.HOSCms.saveSection('services', servicesData);
+    document.getElementById('newServiceTag').value = '';
+    document.getElementById('newServiceTitle').value = '';
+    document.getElementById('newServiceDesc').value = '';
+    await renderServicesEditor();
+    showToast('servicesToast', `Added and saved service "${item.title}".`);
+  });
+
+  document.getElementById('resetServicesBtn')?.addEventListener('click', async () => {
+    await window.HOSCms.resetSection('services');
+    await renderServicesEditor();
+    showToast('servicesToast', 'Restored default Services.');
+  });
+
+  // --- PORTFOLIO CMS ---
+  function getPortfolioThumb(item) {
+    if (item.mediaType === 'youtube') {
+      const id = window.HOSCms.extractYouTubeId(item.mediaSrc);
+      return `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
+    }
+    if (item.mediaType === 'video') {
+      return 'assets/img/optimized/event-sound.jpg';
+    }
+    return item.mediaSrc;
+  }
+
+  async function renderPortfolioEditor() {
+    if (!window.HOSCms) return;
+    portfolioData = await window.HOSCms.getSection('portfolio');
+    const list = document.getElementById('portfolioEditorList');
+    if (!list) return;
+    list.innerHTML = portfolioData.map((item) => `
+      <form class="cms-card" data-portfolio-id="${escapeHtml(item.id)}">
+        <div class="cms-media-row">
+          <img src="${escapeHtml(getPortfolioThumb(item))}" alt="${escapeHtml(item.title)}" class="cms-thumb" />
+          <div class="cms-upload-actions">
+            <label class="btn-outline btn-sm" style="align-self:flex-start;">
+              Upload Image
+              <input type="file" accept="image/*" class="cms-file-input" hidden />
+            </label>
+            <input type="text" name="mediaSrc" value="${escapeHtml(item.mediaSrc)}" placeholder="Image, YouTube ID/URL, or Video URL" required />
+          </div>
+        </div>
+        <div class="cms-two-col">
+          <div class="field">
+            <label>Section</label>
+            <select name="category">
+              <option value="featured" ${item.category === 'featured' ? 'selected' : ''}>01 · Featured</option>
+              <option value="photography" ${item.category === 'photography' ? 'selected' : ''}>02 · Photography</option>
+              <option value="graphics" ${item.category === 'graphics' ? 'selected' : ''}>03 · Graphics</option>
+              <option value="productions" ${item.category === 'productions' ? 'selected' : ''}>04 · Productions</option>
+              <option value="video" ${item.category === 'video' ? 'selected' : ''}>05 · Video</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Media Type</label>
+            <select name="mediaType">
+              <option value="image" ${item.mediaType === 'image' ? 'selected' : ''}>Image</option>
+              <option value="youtube" ${item.mediaType === 'youtube' ? 'selected' : ''}>YouTube</option>
+              <option value="video" ${item.mediaType === 'video' ? 'selected' : ''}>Video URL</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Project Title</label>
+          <input type="text" name="title" value="${escapeHtml(item.title)}" required />
+        </div>
+        <div class="field">
+          <label>Description / Subtitle</label>
+          <input type="text" name="meta" value="${escapeHtml(item.meta)}" required />
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" name="portrait" ${item.portrait ? 'checked' : ''} />
+          Portrait 9:16 frame
+        </label>
+        <div class="cms-card-actions">
+          <button type="submit" class="btn-primary btn-sm">Save Project</button>
+          <button type="button" class="btn-danger btn-sm" data-delete-portfolio="${escapeHtml(item.id)}">Delete</button>
+        </div>
+      </form>
+    `).join('');
+    updateKpiCounts();
+  }
+
+  document.getElementById('addPortfolioForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const mediaType = document.getElementById('newPfType').value;
+    let src = document.getElementById('newPfSrc').value.trim();
+    if (mediaType === 'youtube') src = window.HOSCms.extractYouTubeId(src);
+
+    const item = {
+      id: `pf-${Date.now().toString(36)}`,
+      category: document.getElementById('newPfCategory').value,
+      mediaType,
+      mediaSrc: src,
+      title: document.getElementById('newPfTitle').value.trim(),
+      meta: document.getElementById('newPfMeta').value.trim(),
+      portrait: document.getElementById('newPfPortrait').checked
+    };
+    portfolioData.unshift(item);
+    await window.HOSCms.saveSection('portfolio', portfolioData);
+    document.getElementById('newPfTitle').value = '';
+    document.getElementById('newPfMeta').value = '';
+    await renderPortfolioEditor();
+    showToast('portfolioToast', `Added and saved "${item.title}" to Portfolio.`);
+  });
+
+  document.getElementById('resetPortfolioBtn')?.addEventListener('click', async () => {
+    await window.HOSCms.resetSection('portfolio');
+    await renderPortfolioEditor();
+    showToast('portfolioToast', 'Restored default Portfolio items.');
+  });
+
+  // Delegated file upload + save + delete handlers across Crew, Services & Portfolio cards
+  document.addEventListener('change', async (e) => {
+    const fileInput = e.target.closest('.cms-file-input');
+    if (!fileInput || !window.HOSCms) return;
+    const file = fileInput.files && fileInput.files[0];
+    const card = fileInput.closest('.cms-card');
+    if (!file || !card) return;
+    const dataUrl = await window.HOSCms.compressImageFile(file);
+    const thumb = card.querySelector('.cms-thumb');
+    const urlField = card.querySelector('input[name="image"], input[name="mediaSrc"]');
+    const typeSelect = card.querySelector('select[name="mediaType"]');
+    if (thumb) thumb.src = dataUrl;
+    if (urlField) urlField.value = dataUrl;
+    if (typeSelect) typeSelect.value = 'image';
+  });
+
+  document.addEventListener('submit', async (e) => {
+    const crewForm = e.target.closest('form[data-crew-id]');
+    if (crewForm) {
+      e.preventDefault();
+      const id = crewForm.dataset.crewId;
+      crewData = crewData.map((m) => m.id === id ? {
+        ...m,
+        image: crewForm.querySelector('[name="image"]').value.trim(),
+        name: crewForm.querySelector('[name="name"]').value.trim(),
+        role: crewForm.querySelector('[name="role"]').value.trim(),
+        badge: crewForm.querySelector('[name="badge"]').value.trim() || 'Production Team'
+      } : m);
+      await window.HOSCms.saveSection('crew', crewData);
+      await renderCrewEditor();
+      showToast('crewToast', 'Team member changes saved.');
+      return;
+    }
+
+    const srvForm = e.target.closest('form[data-service-id]');
+    if (srvForm) {
+      e.preventDefault();
+      const id = srvForm.dataset.serviceId;
+      servicesData = servicesData.map((s) => s.id === id ? {
+        ...s,
+        image: srvForm.querySelector('[name="image"]').value.trim(),
+        tag: srvForm.querySelector('[name="tag"]').value.trim(),
+        title: srvForm.querySelector('[name="title"]').value.trim(),
+        description: srvForm.querySelector('[name="description"]').value.trim()
+      } : s);
+      await window.HOSCms.saveSection('services', servicesData);
+      await renderServicesEditor();
+      showToast('servicesToast', 'Service changes saved.');
+      return;
+    }
+
+    const pfForm = e.target.closest('form[data-portfolio-id]');
+    if (pfForm) {
+      e.preventDefault();
+      const id = pfForm.dataset.portfolioId;
+      const mediaType = pfForm.querySelector('[name="mediaType"]').value;
+      let mediaSrc = pfForm.querySelector('[name="mediaSrc"]').value.trim();
+      if (mediaType === 'youtube') mediaSrc = window.HOSCms.extractYouTubeId(mediaSrc);
+
+      portfolioData = portfolioData.map((p) => p.id === id ? {
+        ...p,
+        category: pfForm.querySelector('[name="category"]').value,
+        mediaType,
+        mediaSrc,
+        title: pfForm.querySelector('[name="title"]').value.trim(),
+        meta: pfForm.querySelector('[name="meta"]').value.trim(),
+        portrait: pfForm.querySelector('[name="portrait"]').checked
+      } : p);
+      await window.HOSCms.saveSection('portfolio', portfolioData);
+      await renderPortfolioEditor();
+      showToast('portfolioToast', 'Portfolio project saved.');
+    }
+  });
+
+  // Inquiries manager
   function getInquiries() {
     try {
       return JSON.parse(localStorage.getItem(INQUIRIES_KEY) || '[]');
@@ -218,12 +596,6 @@
 
   function saveInquiries(list) {
     localStorage.setItem(INQUIRIES_KEY, JSON.stringify(list));
-  }
-
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, (c) => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    })[c]);
   }
 
   function renderInquiries() {
@@ -263,15 +635,44 @@
     });
   }
 
-  document.addEventListener('click', (e) => {
+  document.addEventListener('click', async (e) => {
+    const delCrew = e.target.closest('[data-delete-crew]');
+    if (delCrew) {
+      const id = delCrew.dataset.deleteCrew;
+      crewData = crewData.filter((m) => m.id !== id);
+      await window.HOSCms.saveSection('crew', crewData);
+      await renderCrewEditor();
+      showToast('crewToast', 'Team member deleted.');
+      return;
+    }
+
+    const delSrv = e.target.closest('[data-delete-service]');
+    if (delSrv) {
+      const id = delSrv.dataset.deleteService;
+      servicesData = servicesData.filter((s) => s.id !== id);
+      await window.HOSCms.saveSection('services', servicesData);
+      await renderServicesEditor();
+      showToast('servicesToast', 'Service deleted.');
+      return;
+    }
+
+    const delPf = e.target.closest('[data-delete-portfolio]');
+    if (delPf) {
+      const id = delPf.dataset.deletePortfolio;
+      portfolioData = portfolioData.filter((p) => p.id !== id);
+      await window.HOSCms.saveSection('portfolio', portfolioData);
+      await renderPortfolioEditor();
+      showToast('portfolioToast', 'Portfolio item deleted.');
+      return;
+    }
+
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
     const action = btn.dataset.action;
     const id = btn.dataset.id;
     const list = getInquiries();
     if (action === 'toggle-status') {
-      const updated = list.map((item) => item.id === id ? { ...item, status: item.status === 'Reviewed' ? 'New' : 'Reviewed' } : item);
-      saveInquiries(updated);
+      saveInquiries(list.map((item) => item.id === id ? { ...item, status: item.status === 'Reviewed' ? 'New' : 'Reviewed' } : item));
       renderInquiries();
     } else if (action === 'delete-inquiry') {
       saveInquiries(list.filter((item) => item.id !== id));
@@ -294,7 +695,7 @@
     });
   }
 
-  // Update Admin Credentials inside Security tab
+  // Update Admin Credentials
   const credForm = document.getElementById('credForm');
   const credError = document.getElementById('credError');
   const credOk = document.getElementById('credOk');
@@ -350,12 +751,12 @@
     });
   }
 
-  function renderDashboard() {
+  async function renderDashboard() {
     syncStudioStatus();
     renderInquiries();
+    await Promise.all([renderCrewEditor(), renderServicesEditor(), renderPortfolioEditor()]);
   }
 
-  // Restore active session if valid
   if (hasValidSession()) {
     try {
       const s = JSON.parse(sessionStorage.getItem(SESSION_KEY));

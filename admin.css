@@ -187,7 +187,9 @@ h1, h2, h3, .brand-title, .kpi-value {
 
 input[type="text"],
 input[type="password"],
-select {
+input[type="url"],
+select,
+textarea {
   width: 100%;
   padding: 12px 14px;
   border-radius: var(--radius-md);
@@ -199,9 +201,99 @@ select {
   font-size: 0.94rem;
 }
 
-input:focus, select:focus {
+textarea {
+  resize: vertical;
+  min-height: 92px;
+}
+
+input:focus, select:focus, textarea:focus {
   border-color: var(--accent);
   outline: none;
+}
+
+/* CMS Editor Grid & Cards */
+.cms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 18px;
+}
+
+.cms-card {
+  padding: 18px;
+  border-radius: var(--radius-lg);
+  background: var(--neu-bg);
+  border: 1px solid var(--border);
+  box-shadow: var(--neu-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cms-media-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cms-thumb {
+  width: 88px;
+  height: 72px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  border: 1px solid var(--border-accent);
+  background: #08090c;
+  flex-shrink: 0;
+}
+
+.cms-upload-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.cms-card-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.cms-toast {
+  display: none;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  color: var(--success);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.cms-toast.visible {
+  display: block;
+}
+
+.cms-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.checkbox-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .cms-two-col {
+    grid-template-columns: 1fr;
+  }
 }
 
 .pw-toggle {

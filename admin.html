@@ -72,8 +72,10 @@
 
       <nav class="sidebar-nav" aria-label="Dashboard Sections">
         <button type="button" class="active" data-tab="overview">Overview</button>
+        <button type="button" data-tab="crew">About / Crew</button>
+        <button type="button" data-tab="services">Services</button>
+        <button type="button" data-tab="portfolio">Portfolio</button>
         <button type="button" data-tab="inquiries">Bookings &amp; Inquiries</button>
-        <button type="button" data-tab="studio">Services &amp; Crew</button>
         <button type="button" data-tab="security">Security &amp; Settings</button>
       </nav>
 
@@ -112,20 +114,20 @@
         <section id="tab-overview" class="tab-panel active">
           <div class="kpi-grid">
             <div class="kpi-tile">
-              <span class="kpi-label mono">Studio Status</span>
-              <span id="kpiStatus" class="kpi-value" style="font-size:1.25rem;">Studio Online</span>
+              <span class="kpi-label mono">Crew Members</span>
+              <span id="kpiCrewCount" class="kpi-value">04</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label mono">Active Services</span>
+              <span id="kpiServiceCount" class="kpi-value">04</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label mono">Portfolio Items</span>
+              <span id="kpiPortfolioCount" class="kpi-value">10</span>
             </div>
             <div class="kpi-tile">
               <span class="kpi-label mono">Inbox Queue</span>
               <span id="kpiInquiries" class="kpi-value">00</span>
-            </div>
-            <div class="kpi-tile">
-              <span class="kpi-label mono">Active Services</span>
-              <span class="kpi-value">04</span>
-            </div>
-            <div class="kpi-tile">
-              <span class="kpi-label mono">Crew Roster</span>
-              <span class="kpi-value">04</span>
             </div>
           </div>
 
@@ -143,7 +145,7 @@
                 <h2>Studio Control &amp; Quick Links</h2>
               </div>
               <div class="field">
-                <label for="studioStatusSelect">Operational Status</label>
+                <label for="studioStatusSelect">Operational Status (<span id="kpiStatus">Studio Online</span>)</label>
                 <select id="studioStatusSelect">
                   <option value="Studio Online">Studio Online</option>
                   <option value="Recording Session">Recording Session</option>
@@ -162,6 +164,186 @@
           </div>
         </section>
 
+        <!-- About / Crew Tab -->
+        <section id="tab-crew" class="tab-panel">
+          <article class="bento-panel">
+            <div class="panel-header">
+              <h2>Add Production Team Member</h2>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <a href="about.html" target="_blank" class="btn-outline btn-sm">Preview About Page</a>
+                <button type="button" id="resetCrewBtn" class="btn-danger btn-sm">Reset Defaults</button>
+              </div>
+            </div>
+            <div id="crewToast" class="cms-toast" role="status"></div>
+            <form id="addCrewForm" class="settings-form">
+              <div class="cms-media-row">
+                <img id="newCrewPreview" src="assets/img/optimized/daniel.jpg" alt="New crew preview" class="cms-thumb" />
+                <div class="cms-upload-actions">
+                  <label class="btn-outline btn-sm" style="align-self:flex-start;">
+                    Upload Photo
+                    <input id="newCrewFile" type="file" accept="image/*" hidden />
+                  </label>
+                  <input id="newCrewImage" type="text" placeholder="Or paste image path / URL" value="assets/img/optimized/daniel.jpg" />
+                </div>
+              </div>
+              <div class="cms-two-col">
+                <div class="field">
+                  <label for="newCrewName">Full Name</label>
+                  <input id="newCrewName" type="text" placeholder="e.g. JOHN DOE" required />
+                </div>
+                <div class="field">
+                  <label for="newCrewRole">Role / Title</label>
+                  <input id="newCrewRole" type="text" placeholder="e.g. Mixing Engineer" required />
+                </div>
+              </div>
+              <div class="field">
+                <label for="newCrewBadge">Department Badge</label>
+                <input id="newCrewBadge" type="text" placeholder="e.g. Audio Production" value="Production Team" />
+              </div>
+              <button type="submit" class="btn-primary" style="align-self:flex-start;">Add Team Member</button>
+            </form>
+          </article>
+
+          <article class="bento-panel">
+            <div class="panel-header">
+              <h2>Edit Production Team Members</h2>
+              <span class="mono" style="font-size:0.76rem; color:var(--muted);">Upload photo, edit text, Save or Delete</span>
+            </div>
+            <div id="crewEditorList" class="cms-grid"></div>
+          </article>
+
+          <article class="bento-panel">
+            <div class="panel-header">
+              <h2>Edit About Story Text</h2>
+            </div>
+            <form id="aboutStoryForm" class="settings-form">
+              <div class="field">
+                <label for="aboutStoryText">Company Story (separate paragraphs with a blank line)</label>
+                <textarea id="aboutStoryText" rows="7" required></textarea>
+              </div>
+              <button type="submit" class="btn-primary" style="align-self:flex-start;">Save About Story</button>
+            </form>
+          </article>
+        </section>
+
+        <!-- Services Tab -->
+        <section id="tab-services" class="tab-panel">
+          <article class="bento-panel">
+            <div class="panel-header">
+              <h2>Add New Service</h2>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <a href="services.html" target="_blank" class="btn-outline btn-sm">Preview Services Page</a>
+                <button type="button" id="resetServicesBtn" class="btn-danger btn-sm">Reset Defaults</button>
+              </div>
+            </div>
+            <div id="servicesToast" class="cms-toast" role="status"></div>
+            <form id="addServiceForm" class="settings-form">
+              <div class="cms-media-row">
+                <img id="newServicePreview" src="assets/img/optimized/event-sound.jpg" alt="New service preview" class="cms-thumb" />
+                <div class="cms-upload-actions">
+                  <label class="btn-outline btn-sm" style="align-self:flex-start;">
+                    Upload Service Image
+                    <input id="newServiceFile" type="file" accept="image/*" hidden />
+                  </label>
+                  <input id="newServiceImage" type="text" placeholder="Or paste image path / URL" value="assets/img/optimized/event-sound.jpg" />
+                </div>
+              </div>
+              <div class="cms-two-col">
+                <div class="field">
+                  <label for="newServiceTag">Category Tag</label>
+                  <input id="newServiceTag" type="text" placeholder="e.g. 05 · MASTERING" />
+                </div>
+                <div class="field">
+                  <label for="newServiceTitle">Service Title</label>
+                  <input id="newServiceTitle" type="text" placeholder="e.g. Mixing &amp; Mastering" required />
+                </div>
+              </div>
+              <div class="field">
+                <label for="newServiceDesc">Description</label>
+                <textarea id="newServiceDesc" rows="3" placeholder="Describe the service..." required></textarea>
+              </div>
+              <button type="submit" class="btn-primary" style="align-self:flex-start;">Add &amp; Save Service</button>
+            </form>
+          </article>
+
+          <article class="bento-panel">
+            <div class="panel-header">
+              <h2>Edit Existing Services</h2>
+              <span class="mono" style="font-size:0.76rem; color:var(--muted);">Upload image, edit text &amp; Save</span>
+            </div>
+            <div id="servicesEditorList" class="cms-grid"></div>
+          </article>
+        </section>
+
+        <!-- Portfolio Tab -->
+        <section id="tab-portfolio" class="tab-panel">
+          <article class="bento-panel">
+            <div class="panel-header">
+              <h2>Add Portfolio Project</h2>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <a href="portfolio.html" target="_blank" class="btn-outline btn-sm">Preview Portfolio Page</a>
+                <button type="button" id="resetPortfolioBtn" class="btn-danger btn-sm">Reset Defaults</button>
+              </div>
+            </div>
+            <div id="portfolioToast" class="cms-toast" role="status"></div>
+            <form id="addPortfolioForm" class="settings-form">
+              <div class="cms-two-col">
+                <div class="field">
+                  <label for="newPfCategory">Portfolio Section</label>
+                  <select id="newPfCategory">
+                    <option value="featured">01 · Featured Projects</option>
+                    <option value="photography">02 · Photography</option>
+                    <option value="graphics">03 · Graphics</option>
+                    <option value="productions">04 · Productions</option>
+                    <option value="video">05 · Video</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="newPfType">Media Type</label>
+                  <select id="newPfType">
+                    <option value="image">Image (Upload or URL)</option>
+                    <option value="youtube">YouTube Video (URL or ID)</option>
+                    <option value="video">Video File URL (.mp4 / .mov)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="cms-media-row">
+                <img id="newPfPreview" src="vid images/WhatsApp Image 2026-02-23 at 12.36.00.jpeg" alt="New project preview" class="cms-thumb" />
+                <div class="cms-upload-actions">
+                  <label class="btn-outline btn-sm" style="align-self:flex-start;">
+                    Upload Project Image
+                    <input id="newPfFile" type="file" accept="image/*" hidden />
+                  </label>
+                  <input id="newPfSrc" type="text" placeholder="Image URL/Data, YouTube ID/URL, or Video URL" value="vid images/WhatsApp Image 2026-02-23 at 12.36.00.jpeg" required />
+                </div>
+              </div>
+              <div class="cms-two-col">
+                <div class="field">
+                  <label for="newPfTitle">Project Title</label>
+                  <input id="newPfTitle" type="text" placeholder="e.g. Live Worship Session" required />
+                </div>
+                <div class="field">
+                  <label for="newPfMeta">Subtitle / Description</label>
+                  <input id="newPfMeta" type="text" placeholder="e.g. Multi-camera live recording" required />
+                </div>
+              </div>
+              <label class="checkbox-row">
+                <input id="newPfPortrait" type="checkbox" />
+                Use Portrait 9:16 frame (vertical reel)
+              </label>
+              <button type="submit" class="btn-primary" style="align-self:flex-start;">Add &amp; Save Project</button>
+            </form>
+          </article>
+
+          <article class="bento-panel">
+            <div class="panel-header">
+              <h2>Edit Portfolio Projects</h2>
+              <span class="mono" style="font-size:0.76rem; color:var(--muted);">Upload image, edit text, Save or Delete</span>
+            </div>
+            <div id="portfolioEditorList" class="cms-grid"></div>
+          </article>
+        </section>
+
         <!-- Inquiries Tab -->
         <section id="tab-inquiries" class="tab-panel">
           <article class="bento-panel">
@@ -171,37 +353,6 @@
             </div>
             <div id="fullInquiriesList" class="inquiry-list"></div>
           </article>
-        </section>
-
-        <!-- Services & Crew Tab -->
-        <section id="tab-studio" class="tab-panel">
-          <div class="bento-grid-2">
-            <article class="bento-panel">
-              <div class="panel-header">
-                <h2>Published Services (4)</h2>
-                <a href="services.html" class="btn-outline btn-sm">View Page</a>
-              </div>
-              <div class="inquiry-list">
-                <div class="inquiry-item"><strong>01 · Custom Studio Design</strong><span style="color:var(--muted); font-size:0.86rem;">Tailored acoustic environments</span></div>
-                <div class="inquiry-item"><strong>02 · Audio Equipment Setup</strong><span style="color:var(--muted); font-size:0.86rem;">Sound system installation &amp; calibration</span></div>
-                <div class="inquiry-item"><strong>03 · Event Sound Solutions</strong><span style="color:var(--muted); font-size:0.86rem;">Live venues &amp; performance audio</span></div>
-                <div class="inquiry-item"><strong>04 · Product Customization</strong><span style="color:var(--muted); font-size:0.86rem;">Bespoke audio products</span></div>
-              </div>
-            </article>
-
-            <article class="bento-panel">
-              <div class="panel-header">
-                <h2>Production Team (4)</h2>
-                <a href="about.html" class="btn-outline btn-sm">View Page</a>
-              </div>
-              <div class="inquiry-list">
-                <div class="inquiry-item"><strong>MWESIGWA DANIEL KALETTE</strong><span style="color:var(--muted); font-size:0.86rem;">Sound Engineer &amp; Producer</span></div>
-                <div class="inquiry-item"><strong>MULINDWA KEVIN</strong><span style="color:var(--muted); font-size:0.86rem;">Filmmaker &amp; Motion Image Colorist</span></div>
-                <div class="inquiry-item"><strong>KIBALAMA PAUL</strong><span style="color:var(--muted); font-size:0.86rem;">Photography &amp; Graphics Editor</span></div>
-                <div class="inquiry-item"><strong>MASEREKA COLLINS</strong><span style="color:var(--muted); font-size:0.86rem;">Graphics Editor</span></div>
-              </div>
-            </article>
-          </div>
         </section>
 
         <!-- Security & Settings Tab -->
@@ -240,6 +391,7 @@
     </div>
   </div>
 
+  <script src="cms-store.js" defer></script>
   <script src="admin.js" defer></script>
 </body>
 </html>
