@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin Portal — Heart of Sound Pro.Co</title>
+  <link rel="icon" href="assets/img/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>if(localStorage.getItem('hos-theme')==='light')document.documentElement.setAttribute('data-theme','light');</script>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- Password-Protected Authentication Gate -->
+  <main id="authGate" class="auth-gate">
+    <section class="auth-card" aria-label="Admin Sign In">
+      <div class="auth-header">
+        <a href="index.html" class="brand-chip">
+          <img src="index.png" alt="Heart of Sound Logo" class="brand-logo" />
+          <span class="mono" style="font-size: 0.84rem; font-weight: 600;">HOS // ADMIN</span>
+        </a>
+        <button class="theme-toggle btn-sm" type="button" aria-pressed="false" aria-label="Toggle Light and Dark Mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="icon-moon" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="theme-label">Light Mode</span>
+        </button>
+      </div>
+
+      <span class="auth-badge mono">Restricted Studio Console</span>
+      <div>
+        <h1 class="auth-title">Admin Sign In</h1>
+        <p class="auth-sub">Enter your studio administrator username and password to access the Heart of Sound dashboard.</p>
+      </div>
+
+      <form id="loginForm" class="auth-form" autocomplete="on">
+        <div class="field">
+          <label for="loginUser">Username</label>
+          <input id="loginUser" name="username" type="text" autocomplete="username" placeholder="Enter admin username" required />
+        </div>
+        <div class="field">
+          <label for="loginPass">Password</label>
+          <div class="input-wrap">
+            <input id="loginPass" name="password" type="password" autocomplete="current-password" placeholder="Enter password" required />
+            <button type="button" class="pw-toggle" data-target="loginPass" aria-label="Show password">Show</button>
+          </div>
+        </div>
+        <div id="authError" class="auth-error" role="alert"></div>
+        <button type="submit" class="btn-primary">Unlock Dashboard</button>
+      </form>
+
+      <div class="auth-footer">
+        <span class="mono">Protected Session</span>
+        <a href="index.html">&larr; Return to Public Site</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Secured Studio Admin Dashboard (Hidden Until Authenticated) -->
+  <div id="adminShell" class="admin-shell" style="display:none;">
+    <aside id="adminSidebar" class="admin-sidebar" aria-label="Admin Navigation">
+      <a href="index.html" class="sidebar-brand">
+        <img src="index.png" alt="Heart of Sound Logo" class="brand-logo" />
+        <div class="brand-meta">
+          <span class="brand-title">Heart of Sound</span>
+          <span class="brand-sub mono">Admin Console</span>
+        </div>
+      </a>
+
+      <nav class="sidebar-nav" aria-label="Dashboard Sections">
+        <button type="button" class="active" data-tab="overview">Overview</button>
+        <button type="button" data-tab="inquiries">Bookings &amp; Inquiries</button>
+        <button type="button" data-tab="studio">Services &amp; Crew</button>
+        <button type="button" data-tab="security">Security &amp; Settings</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="mono" style="font-size:0.76rem; color:var(--muted);">
+          Signed in as <strong id="activeAdminUser" style="color:var(--accent);">hosadmin</strong>
+        </div>
+        <a href="index.html" class="btn-outline btn-sm">View Public Site</a>
+        <button id="logoutBtn" type="button" class="btn-danger btn-sm">Sign Out &amp; Lock</button>
+      </div>
+    </aside>
+
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Toggle Admin Menu" aria-expanded="false" aria-controls="adminSidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <span class="mono" style="color:var(--accent); font-size:0.84rem;">ADMIN //</span>
+          <strong id="adminCrumb">Overview</strong>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="theme-toggle btn-sm" type="button" aria-pressed="false" aria-label="Toggle Light and Dark Mode">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <svg class="icon-moon" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span class="theme-label">Light Mode</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="admin-workspace">
+        <!-- Overview Tab -->
+        <section id="tab-overview" class="tab-panel active">
+          <div class="kpi-grid">
+            <div class="kpi-tile">
+              <span class="kpi-label mono">Studio Status</span>
+              <span id="kpiStatus" class="kpi-value" style="font-size:1.25rem;">Studio Online</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label mono">Inbox Queue</span>
+              <span id="kpiInquiries" class="kpi-value">00</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label mono">Active Services</span>
+              <span class="kpi-value">04</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label mono">Crew Roster</span>
+              <span class="kpi-value">04</span>
+            </div>
+          </div>
+
+          <div class="bento-grid-2">
+            <article class="bento-panel">
+              <div class="panel-header">
+                <h2>Recent Booking Inquiries</h2>
+                <span class="mono" style="font-size:0.75rem; color:var(--muted);">Synced from Contact Page</span>
+              </div>
+              <div id="overviewInquiries" class="inquiry-list"></div>
+            </article>
+
+            <article class="bento-panel">
+              <div class="panel-header">
+                <h2>Studio Control &amp; Quick Links</h2>
+              </div>
+              <div class="field">
+                <label for="studioStatusSelect">Operational Status</label>
+                <select id="studioStatusSelect">
+                  <option value="Studio Online">Studio Online</option>
+                  <option value="Recording Session">Recording Session</option>
+                  <option value="On Location Shoot">On Location Shoot</option>
+                  <option value="Maintenance">Maintenance</option>
+                </select>
+              </div>
+              <div class="quick-links-grid">
+                <a href="index.html" class="quick-link-card"><span class="mono">PUBLIC</span><strong>Home</strong></a>
+                <a href="about.html" class="quick-link-card"><span class="mono">PUBLIC</span><strong>About &amp; Crew</strong></a>
+                <a href="services.html" class="quick-link-card"><span class="mono">PUBLIC</span><strong>Services</strong></a>
+                <a href="portfolio.html" class="quick-link-card"><span class="mono">PUBLIC</span><strong>Portfolio</strong></a>
+                <a href="contact.html" class="quick-link-card"><span class="mono">PUBLIC</span><strong>Contact Form</strong></a>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Inquiries Tab -->
+        <section id="tab-inquiries" class="tab-panel">
+          <article class="bento-panel">
+            <div class="panel-header">
+              <h2>All Bookings &amp; Inquiries</h2>
+              <a href="contact.html" class="btn-outline btn-sm">Open Public Form</a>
+            </div>
+            <div id="fullInquiriesList" class="inquiry-list"></div>
+          </article>
+        </section>
+
+        <!-- Services & Crew Tab -->
+        <section id="tab-studio" class="tab-panel">
+          <div class="bento-grid-2">
+            <article class="bento-panel">
+              <div class="panel-header">
+                <h2>Published Services (4)</h2>
+                <a href="services.html" class="btn-outline btn-sm">View Page</a>
+              </div>
+              <div class="inquiry-list">
+                <div class="inquiry-item"><strong>01 · Custom Studio Design</strong><span style="color:var(--muted); font-size:0.86rem;">Tailored acoustic environments</span></div>
+                <div class="inquiry-item"><strong>02 · Audio Equipment Setup</strong><span style="color:var(--muted); font-size:0.86rem;">Sound system installation &amp; calibration</span></div>
+                <div class="inquiry-item"><strong>03 · Event Sound Solutions</strong><span style="color:var(--muted); font-size:0.86rem;">Live venues &amp; performance audio</span></div>
+                <div class="inquiry-item"><strong>04 · Product Customization</strong><span style="color:var(--muted); font-size:0.86rem;">Bespoke audio products</span></div>
+              </div>
+            </article>
+
+            <article class="bento-panel">
+              <div class="panel-header">
+                <h2>Production Team (4)</h2>
+                <a href="about.html" class="btn-outline btn-sm">View Page</a>
+              </div>
+              <div class="inquiry-list">
+                <div class="inquiry-item"><strong>MWESIGWA DANIEL KALETTE</strong><span style="color:var(--muted); font-size:0.86rem;">Sound Engineer &amp; Producer</span></div>
+                <div class="inquiry-item"><strong>MULINDWA KEVIN</strong><span style="color:var(--muted); font-size:0.86rem;">Filmmaker &amp; Motion Image Colorist</span></div>
+                <div class="inquiry-item"><strong>KIBALAMA PAUL</strong><span style="color:var(--muted); font-size:0.86rem;">Photography &amp; Graphics Editor</span></div>
+                <div class="inquiry-item"><strong>MASEREKA COLLINS</strong><span style="color:var(--muted); font-size:0.86rem;">Graphics Editor</span></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Security & Settings Tab -->
+        <section id="tab-security" class="tab-panel">
+          <article class="bento-panel" style="max-width:540px;">
+            <div class="panel-header">
+              <h2>Update Admin Credentials</h2>
+            </div>
+            <p style="color:var(--muted); font-size:0.9rem;">
+              Change the studio admin username and password for this browser. Passwords are stored as salted SHA-256 hashes.
+            </p>
+            <form id="credForm" class="settings-form">
+              <div class="field">
+                <label for="currentPw">Current Password</label>
+                <input id="currentPw" type="password" required />
+              </div>
+              <div class="field">
+                <label for="newUser">New Username</label>
+                <input id="newUser" type="text" minlength="3" required />
+              </div>
+              <div class="field">
+                <label for="newPw">New Password (min 8 chars)</label>
+                <input id="newPw" type="password" minlength="8" required />
+              </div>
+              <div class="field">
+                <label for="confirmPw">Confirm New Password</label>
+                <input id="confirmPw" type="password" minlength="8" required />
+              </div>
+              <div id="credError" class="auth-error" role="alert"></div>
+              <div id="credOk" class="auth-ok" role="status"></div>
+              <button type="submit" class="btn-primary">Save New Credentials</button>
+            </form>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="admin.js" defer></script>
+</body>
+</html>

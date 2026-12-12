@@ -1,51 +1,135 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Contact - Heart of Sound Pro.Co</title>
-<!-- same CSS -->
-<link rel="stylesheet" href="styles.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact - Heart of Sound Pro.Co</title>
+  <link rel="icon" href="assets/img/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>if(localStorage.getItem('hos-theme')==='light')document.documentElement.setAttribute('data-theme','light');</script>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <div class="scroll-progress" aria-hidden="true"></div>
 
-<!-- Video Background -->
-<div class="video-background">
-  <video autoplay muted loop playsinline>
-    <source src="vid images/Feb-25-2026-1772023705_3145380.MOV" type="video/mp4" />
-  </video>
-</div>
-
-<!-- Content -->
-<div class="content">
-  <h1 class="scroll-reveal">Contact Us</h1>
-  <div style="max-width:600px; width:100%; margin:auto;">
-    <form style="display:flex; flex-direction:column; gap:15px; margin-top:30px;">
-      <input class="scroll-reveal" type="text" placeholder="Name" style="padding:15px; border-radius:10px; border:none; background:rgba(255,255,255,0.05); color:#fff; outline:none;" />
-      <input class="scroll-reveal" type="email" placeholder="Email" style="padding:15px; border-radius:10px; border:none; background:rgba(255,255,255,0.05); color:#fff; outline:none;" />
-      <textarea class="scroll-reveal" placeholder="Message" rows="5" style="padding:15px; border-radius:10px; border:none; background:rgba(255,255,255,0.05); color:#fff; outline:none;"></textarea>
-      <button class="scroll-reveal">Send Message</button>
-    </form>
+  <!-- Video Background -->
+  <div class="video-background">
+    <video autoplay muted loop playsinline preload="none">
+      <source src="vid images/Feb-25-2026-1772023705_3145380.MOV" />
+    </video>
   </div>
-  <button class="scroll-reveal" style="margin-top:40px;"><a href="index.html" class="back-button">Back to Home</a></button>
+
+  <!-- Top Navigation -->
+  <header class="site-header">
+    <div class="nav-inner">
+      <a href="index.html" class="brand-link">
+        <img src="index.png" alt="Heart of Sound Studios Logo" class="brand-logo" />
+        <span class="brand-name">Heart of Sound Pro.Co</span>
+      </a>
+      <div class="nav-right">
+        <nav id="primaryNav" class="nav-links" aria-label="Primary">
+          <a href="index.html">Home</a>
+          <a href="about.html">About</a>
+          <a href="services.html">Services</a>
+          <a href="portfolio.html">Portfolio</a>
+          <a href="contact.html" class="active">Contact</a>
+        </nav>
+        <button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle Light and Dark Mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="icon-moon" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="theme-label">Light Mode</span>
+        </button>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primaryNav">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="content">
+    <span class="eyebrow mono scroll-reveal">Book a Session or Inquiry</span>
+    <h1 class="scroll-reveal">Contact Us</h1>
+    <p class="page-lead scroll-reveal">
+      Ready to bring your next recording, film, or live production to life? Send us a message and our team will respond promptly.
+    </p>
+
+    <div class="contact-layout scroll-reveal">
+      <aside class="contact-info-card">
+        <h2>Studio Desk</h2>
+        <p>
+          Heart of Sound Production Company creates cinematic sound, live sessions, photography, and visual media from Uganda.
+        </p>
+        <ul class="info-list">
+          <li>
+            <span class="mono">Location</span>
+            Uganda
+          </li>
+          <li>
+            <span class="mono">Specialties</span>
+            Studio Design · Audio Engineering · Film &amp; Events
+          </li>
+          <li>
+            <span class="mono">Connect</span>
+            Follow our latest sessions on TikTok, X, Instagram &amp; LinkedIn
+          </li>
+        </ul>
+        <div class="social-media" style="justify-content: flex-start; margin-top: 6px;">
+          <a href="https://www.tiktok.com/@heartofsound_studpro03?_r=1&_t=ZS-94FG9g2ogqu" target="_blank" rel="noopener noreferrer" class="social-link" title="TikTok" aria-label="TikTok">
+            <img src="assets/img/optimized/tiktok-icon.png" alt="TikTok" />
+          </a>
+          <a href="https://x.com/heartofsound_1?s=21" target="_blank" rel="noopener noreferrer" class="social-link" title="X (Twitter)" aria-label="X (Twitter)">
+            <img src="assets/img/optimized/x-icon.png" alt="X" />
+          </a>
+          <a href="https://www.instagram.com/heartofsoundstudios_256?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" class="social-link" title="Instagram" aria-label="Instagram">
+            <img src="assets/img/optimized/instagram-icon.png" alt="Instagram" />
+          </a>
+          <a href="https://www.linkedin.com/in/heart-of-sound-production-co-3581193b3?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" target="_blank" rel="noopener noreferrer" class="social-link" title="LinkedIn" aria-label="LinkedIn">
+            <img src="assets/img/optimized/linkedin-icon.png" alt="LinkedIn" />
+          </a>
+        </div>
+      </aside>
+
+      <section class="contact-form-card" aria-label="Contact Form">
+        <form id="contactForm" class="contact-form">
+          <div class="form-field">
+            <label for="name">Name</label>
+            <input id="name" name="name" type="text" placeholder="Your full name" required />
+          </div>
+          <div class="form-field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" placeholder="you@example.com" required />
+          </div>
+          <div class="form-field">
+            <label for="service">Service / Project Type</label>
+            <select id="service" name="service">
+              <option value="Custom Studio Design">Custom Studio Design</option>
+              <option value="Audio Equipment Setup">Audio Equipment Setup</option>
+              <option value="Event Sound Solutions">Event Sound Solutions</option>
+              <option value="Product Customization">Product Customization</option>
+              <option value="Film & Music Video Production">Film &amp; Music Video Production</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" placeholder="Tell us about your project, timeline, or studio goals..." rows="5" required></textarea>
+          </div>
+          <button type="submit">Send Message</button>
+          <div id="formStatus" class="form-status" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+    </div>
+
+    <div class="actions-row scroll-reveal">
+      <a href="index.html" class="back-button">Back to Home</a>
+    </div>
+  </main>
 
   <footer class="site-footer">
-  <p>Powered by Paul Technologies</p>
-</footer>
-</div>
+    <p><strong>Heart of Sound Pro.Co</strong> · Powered by Paul Technologies</p>
+  </footer>
 
-<script>
-  const revealEls = document.querySelectorAll('.scroll-reveal');
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.classList.add('visible');
-        observer.unobserve(e.target);
-      }
-    });
-  }, { threshold: 0.2 });
-  revealEls.forEach(el => observer.observe(el));
-</script>
-
+  <script src="site.js" defer></script>
 </body>
 </html>
