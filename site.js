@@ -277,4 +277,110 @@
   }
 
   hydrateCmsContent();
+
+  // Ensure background studio video plays smoothly when permitted
+  const bgVideo = document.querySelector('.video-background video');
+  if (bgVideo) {
+    bgVideo.muted = true;
+    const p = bgVideo.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  }
+
+  // Register Service Worker for Android/Desktop PWA installability
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  // Install App (Android native prompt + iOS Safari Add to Home Screen modal)
+  let deferredPrompt = null;
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(navigator.userAgent);
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+
+  function ensureInstallModal() {
+    let backdrop = document.getElementById('installModalBackdrop');
+    if (backdrop) return backdrop;
+
+    backdrop = document.createElement('div');
+    backdrop.id = 'installModalBackdrop';
+    backdrop.className = 'install-modal-backdrop';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-labelledby', 'installModalTitle');
+    backdrop.innerHTML = `
+      <div class="install-modal">
+        <div class="install-modal-head">
+          <div class="install-modal-brand">
+            <img src="assets/img/icon-192.png" alt="Heart of Sound App Icon" />
+            <div>
+              <h3 id="installModalTitle" style="font-size:1.1rem;">Install Heart of Sound</h3>
+              <span class="mono" style="font-size:0.74rem; color:var(--muted);">Android &amp; iOS Web App</span>
+            </div>
+          </div>
+          <button type="button" class="install-close-btn" id="closeInstallModal" aria-label="Close">Close</button>
+        </div>
+        <div class="install-steps-box${isAndroid || !isIOS ? ' active-os' : ''}">
+          <h4>Android (Chrome / Edge / Samsung Internet)</h4>
+          <ol>
+            <li>Tap <strong>Install Now</strong> below if prompted, or open your browser <strong>&#8942;</strong> menu.</li>
+            <li>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+            <li>Confirm <strong>Install</strong> to add Heart of Sound to your apps.</li>
+          </ol>
+          <button type="button" class="btn-primary install-pill" id="triggerNativeInstall" style="align-self:flex-start; display:none;">Install Now</button>
+        </div>
+        <div class="install-steps-box${isIOS ? ' active-os' : ''}">
+          <h4>iPhone &amp; iPad (iOS Safari)</h4>
+          <ol>
+            <li>Open this site in <strong>Safari</strong> and tap the <strong>Share</strong> icon (square with upward arrow).</li>
+            <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+            <li>Tap <strong>Add</strong> in the top-right corner.</li>
+          </ol>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop || e.target.id === 'closeInstallModal') {
+        backdrop.classList.remove('open');
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') backdrop.classList.remove('open');
+    });
+
+    const nativeBtn = backdrop.querySelector('#triggerNativeInstall');
+    if (nativeBtn) {
+      nativeBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        backdrop.classList.remove('open');
+      });
+    }
+    return backdrop;
+  }
+
+  document.addEventListener('click', async (e) => {
+    const installBtn = e.target.closest('[data-install-app]');
+    if (!installBtn) return;
+
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const res = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      if (res && res.outcome === 'accepted') return;
+    }
+
+    const backdrop = ensureInstallModal();
+    const nativeBtn = backdrop.querySelector('#triggerNativeInstall');
+    if (nativeBtn) nativeBtn.style.display = deferredPrompt ? 'inline-flex' : 'none';
+    backdrop.classList.add('open');
+  });
 })();

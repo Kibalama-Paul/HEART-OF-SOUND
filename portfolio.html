@@ -4,7 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Projects - Heart of Sound Pro.Co</title>
-  <link rel="icon" href="assets/img/favicon.png" />
+  <link rel="icon" href="assets/img/hos-favicon.png" />
+  <link rel="apple-touch-icon" href="assets/img/icon-180.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -16,7 +20,8 @@
 
   <!-- Background Video -->
   <div class="video-background">
-    <video autoplay muted loop playsinline preload="none">
+    <video autoplay muted loop playsinline preload="auto" poster="assets/img/optimized/event-sound.jpg">
+      <source src="assets/media/bg-studio.mp4" type="video/mp4" />
       <source src="vid images/Feb-25-2026-1772023705_3145380.MOV" />
     </video>
   </div>
@@ -151,6 +156,7 @@
         <article class="project-card scroll-reveal">
           <div class="project-media">
             <video controls muted loop playsinline preload="metadata">
+              <source src="assets/media/studio-reel.mp4" type="video/mp4" />
               <source src="vid images/Create_a_5second_202602251542_c2bsa.mov" />
             </video>
           </div>
@@ -197,6 +203,7 @@
 
   <footer class="site-footer">
     <p><strong>Heart of Sound Pro.Co</strong> · Powered by Paul Technologies</p>
+    <button type="button" class="btn-outline install-pill" data-install-app>Install App (Android &amp; iOS)</button>
   </footer>
 
   <script src="cms-store.js" defer></script>

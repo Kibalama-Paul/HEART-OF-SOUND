@@ -139,7 +139,7 @@
         id: 'pf-8',
         category: 'productions',
         mediaType: 'video',
-        mediaSrc: 'vid images/Create_a_5second_202602251542_c2bsa.mov',
+        mediaSrc: 'assets/media/studio-reel.mp4',
         title: 'Behind the Scenes: Studio Reel',
         meta: 'Live production & studio atmosphere',
         portrait: false

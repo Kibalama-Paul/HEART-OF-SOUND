@@ -5,7 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Heart of Sound Pro.Co — Sound & Film Production Company in Uganda. Final Touch Elevated." />
   <title>Heart of Sound Pro.Co - Home</title>
-  <link rel="icon" href="assets/img/favicon.png" />
+  <link rel="icon" href="assets/img/hos-favicon.png" />
+  <link rel="apple-touch-icon" href="assets/img/icon-180.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Heart of Sound" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -17,7 +23,8 @@
 
   <!-- Video Background -->
   <div class="video-background">
-    <video autoplay muted loop playsinline preload="none">
+    <video autoplay muted loop playsinline preload="auto" poster="assets/img/optimized/event-sound.jpg">
+      <source src="assets/media/bg-studio.mp4" type="video/mp4" />
       <source src="vid images/Feb-25-2026-1772023705_3145380.MOV" />
     </video>
   </div>
@@ -55,7 +62,10 @@
 
     <!-- Toggle Menu -->
     <div class="menu-container scroll-reveal">
-      <button id="exploreBtn" type="button" aria-expanded="false" aria-controls="menu">Explore More</button>
+      <div class="actions-row">
+        <button id="exploreBtn" type="button" aria-expanded="false" aria-controls="menu">Explore More</button>
+        <button id="installAppBtn" type="button" class="btn-primary" data-install-app>Install App</button>
+      </div>
       <div id="menu" class="menu">
         <a href="about.html">About Us</a>
         <a href="services.html">Services</a>
@@ -83,6 +93,7 @@
 
   <footer class="site-footer">
     <p><strong>Heart of Sound Pro.Co</strong> · Powered by Paul Technologies</p>
+    <button type="button" class="btn-outline install-pill" data-install-app>Install App (Android &amp; iOS)</button>
   </footer>
 
   <script src="site.js" defer></script>
